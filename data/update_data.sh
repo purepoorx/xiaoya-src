@@ -124,7 +124,7 @@ if [ "$(printf '%s\n' "$local_ver" "$remote_ver" | sort -V | head -n1)" != "$rem
     # 下载index.zip（失败时尝试其他镜像）
     if [ "$success" = true ]; then
         for base_url in "${base_urls[@]}"; do
-            if curl -s --retry 3 --max-time 10 --ipv4 --insecure -fsSL -o "${data_dir}/${index_zip_bak}" ${base_url}/index.zip >/dev/null 2>&1 && unzip -t "${data_dir}/${index_zip_bak}" >/dev/null 2>&1; then
+            if curl -s --retry 3 --max-time 60 --ipv4 --insecure -fsSL -o "${data_dir}/${index_zip_bak}" ${base_url}/index.zip >/dev/null 2>&1 && unzip -t "${data_dir}/${index_zip_bak}" >/dev/null 2>&1; then
                 echo "成功下载 index.zip 地址：${base_url}/index.zip"
                 mv ${data_dir}/${index_zip_bak} ${data_dir}/index.zip
                 break
@@ -144,7 +144,7 @@ if [ "$(printf '%s\n' "$local_ver" "$remote_ver" | sort -V | head -n1)" != "$rem
     # 下载strm.zip（失败时尝试其他镜像）
     if [ "$success" = true ] && [ ! -f /data/hide_strm.txt ]; then
         for base_url in "${base_urls[@]}"; do
-            if curl -s --retry 3 --max-time 10 --ipv4 --insecure -fsSL -o "${data_dir}/${strm_zip_bak}" ${base_url}/strm.zip >/dev/null 2>&1 && unzip -t "${data_dir}/${strm_zip_bak}" >/dev/null 2>&1; then
+            if curl -s --retry 3 --max-time 60 --ipv4 --insecure -fsSL -o "${data_dir}/${strm_zip_bak}" ${base_url}/strm.zip >/dev/null 2>&1 && unzip -t "${data_dir}/${strm_zip_bak}" >/dev/null 2>&1; then
                 echo "成功下载 strm.zip 地址：${base_url}/strm.zip"
                 mv ${data_dir}/${strm_zip_bak} /data/strm.zip
 				cd /data && unzip -q -o strm.zip && rm strm.zip
