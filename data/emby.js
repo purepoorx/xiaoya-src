@@ -10,8 +10,11 @@ async function redirect2Pan(r) {
     r.warn(`all: ${all}`);
 
     //fetch mount emby file path
-    const itemId = /[\d]+/.exec(r.uri)[0];
-    const mediaSourceId = r.args.MediaSourceId;
+    //const itemId = /[\d]+/.exec(r.uri)[0];
+    //const mediaSourceId = r.args.MediaSourceId;
+	const itemId = /[\d]+/.exec(r.uri)[0];
+	const mediaSourceId = r.args.MediaSourceId || r.args.mediaSourceId || itemId;
+
     let api_key = r.args.api_key;
     //infuse用户需要填写下面的api_key, 感谢@amwamw968
     if ((api_key === null) || (api_key === undefined)) {
@@ -174,11 +177,22 @@ async function fetchEmbyFilePath(itemInfoUri, mediaSourceId) {
             if (result === null || result === undefined) {
                 return `error: emby_api itemInfoUri response is null`;
             }
-            const mediaSource = result.MediaSources.find(m => m.Id == mediaSourceId);
-            if (mediaSource === null || mediaSource === undefined) {
-                return `error: emby_api mediaSourceId ${mediaSourceId} not found`;
-            }
-            return mediaSource.Path;
+            //const mediaSource = result.MediaSources.find(m => m.Id == mediaSourceId);
+            //if (mediaSource === null || mediaSource === undefined) {
+            //    return `error: emby_api mediaSourceId ${mediaSourceId} not found`;
+            //}
+            //return mediaSource.Path;
+			let mediaSource = result.MediaSources.find(m => m.Id == mediaSourceId);
+			// 找不到指定媒体源时，如果只有一个媒体源，直接使用它
+			if (!mediaSource && result.MediaSources.length === 1) {
+			    mediaSource = result.MediaSources[0];
+			}
+
+			if (!mediaSource) {
+			    return `error: emby_api mediaSourceId ${mediaSourceId} not found`;
+			}
+
+			return mediaSource.Path;
         }
         else {
             return (`error: emby_api ${res.status} ${res.statusText}`);
@@ -208,4 +222,28 @@ async function fetchXYApi(xyurl,ua,cookie) {
         return (`error: xy_api fetch aliyun direct link failed,  ${error}`);
     }                                                                                      
 } 
-export default { redirect2Pan };
+
+function playbackInfo(r) {
+    const match = r.uri.match(/^\/emby\/Items\/([^/]+)\/PlaybackInfo$/);
+    const itemId = match ? match[1] : "unknown";
+
+    const response = {
+        MediaSources: [{
+            Protocol: "Http",
+            Id: itemId,
+            Path: "",
+            Container: "mkv",
+            SupportsDirectPlay: true,
+            SupportsDirectStream: false,
+            SupportsTranscoding: false,
+            MediaStreams: []
+        }],
+        PlaySessionId: "session-" + Date.now() + "-" +
+            Math.random().toString(36).slice(2)
+    };
+
+    r.headersOut["Content-Type"] = "application/json";
+    r.return(200, JSON.stringify(response));
+}
+
+export default { redirect2Pan, playbackInfo };
