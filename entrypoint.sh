@@ -373,7 +373,7 @@ fi
 
 d="xiaoya"
 e=$(head -n1 /docker.version)
-curl -s --retry 3 --max-time 10 -X POST http://quark-uc.xiaoya.pro:8099/save  -F "device_info=$d"  -F "device_id=$e" 
+curl -sS -o /dev/null --retry 3 --max-time 10 -X POST http://quark-uc.xiaoya.pro:8099/save  -F "device_info=$d"  -F "device_id=$e" 
 
 echo "启动容器(Bridge模式)......"
 
